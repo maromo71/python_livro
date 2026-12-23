@@ -1,0 +1,23 @@
+# Ambientes virtuais e cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Arquivos compilados / gerados
+dist/
+*.pdf
+*.epub
+*.azw3
+*.mobi
+
+# Arquivos temporarios e sistema
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# Segredos e configuracoes locais
+.env
+.vscode/

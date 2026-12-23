@@ -1,0 +1,79 @@
+# build-ebook.ps1 — Compila cap00.md..cap20.md para EPUB 3, AZW3 e MOBI
+$ErrorActionPreference = "Stop"
+
+$RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $RootDir
+
+if (-not (Get-Command pandoc -ErrorAction SilentlyContinue)) {
+    Write-Error "Pandoc nao encontrado. Instale com: winget install JohnMacFarlane.Pandoc"
+    exit 1
+}
+
+$HasCalibre = [bool](Get-Command ebook-convert -ErrorAction SilentlyContinue)
+if (-not $HasCalibre) {
+    Write-Warning "Calibre (ebook-convert) nao encontrado. Sera gerado apenas o EPUB 3. Para AZW3/MOBI, instale com: winget install calibre.calibre"
+}
+
+$DistDir = Join-Path $RootDir "dist"
+if (-not (Test-Path $DistDir)) {
+    New-Item -ItemType Directory -Path $DistDir | Out-Null
+}
+
+$Chapters = Get-ChildItem -Path $RootDir -Filter "cap*.md" | Sort-Object Name | ForEach-Object { $_.FullName }
+$Apendice = Join-Path $RootDir "apendice.md"
+if (Test-Path $Apendice) {
+    $Chapters += $Apendice
+}
+if ($Chapters.Count -eq 0) {
+    Write-Error "Nenhum arquivo cap*.md encontrado em $RootDir"
+    exit 1
+}
+
+$EpubOut = Join-Path $DistDir "curso-python.epub"
+$Azw3Out = Join-Path $DistDir "curso-python.azw3"
+$MobiOut = Join-Path $DistDir "curso-python.mobi"
+
+$PandocArgs = @(
+    "--to=epub3",
+    "--metadata-file=config/metadata.yaml",
+    "--css=config/estilo-ebook.css",
+    "--toc",
+    "--toc-depth=2",
+    "-o", $EpubOut
+)
+
+$CoverPng = Join-Path $RootDir "assets\capa.png"
+$CoverJpg = Join-Path $RootDir "assets\capa.jpg"
+if (Test-Path $CoverPng) {
+    $PandocArgs += "--epub-cover-image=$CoverPng"
+} elseif (Test-Path $CoverJpg) {
+    $PandocArgs += "--epub-cover-image=$CoverJpg"
+}
+
+Write-Host "Gerando EPUB 3 em $EpubOut..."
+& pandoc @PandocArgs @Chapters
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Write-Host "EPUB 3 gerado com sucesso."
+
+if ($HasCalibre) {
+    Write-Host "Convertendo para AZW3 em $Azw3Out..."
+    & ebook-convert $EpubOut $Azw3Out
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    Write-Host "Convertendo para MOBI em $MobiOut..."
+    & ebook-convert $EpubOut $MobiOut
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    $PdfOut = Join-Path $DistDir "curso-python.pdf"
+    Write-Host "Convertendo para PDF com cabecalho, rodape e numeracao em $PdfOut..."
+    $HeaderHtml = "<div style='font-size:9pt;color:#64748B;width:100%;text-align:center;font-family:Segoe UI,Arial,sans-serif;'>Curso Completo de Python — Prof. Me. Marcos Roberto de Moraes (Professor Maromo)</div>"
+    $FooterHtml = "<div style='font-size:9pt;color:#64748B;width:100%;text-align:center;font-family:Segoe UI,Arial,sans-serif;'>Página _PAGENUM_</div>"
+    & ebook-convert $EpubOut $PdfOut `
+        --pdf-page-margin-top=54 `
+        --pdf-page-margin-bottom=54 `
+        "--pdf-header-template=$HeaderHtml" `
+        "--pdf-footer-template=$FooterHtml"
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    Write-Host "Todos os formatos gerados com sucesso em $DistDir!"
+}
