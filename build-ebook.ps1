@@ -66,7 +66,7 @@ if ($HasCalibre) {
 
     $PdfOut = Join-Path $DistDir "curso-python.pdf"
     Write-Host "Convertendo para PDF com cabecalho, rodape e numeracao em $PdfOut..."
-    $HeaderHtml = "<div style='font-size:9pt;color:#64748B;width:100%;text-align:center;font-family:Segoe UI,Arial,sans-serif;'>Curso Completo de Python — Prof. Me. Marcos Roberto de Moraes (Professor Maromo)</div>"
+    $HeaderHtml = "<div style='font-size:9pt;color:#64748B;width:100%;text-align:center;font-family:Segoe UI,Arial,sans-serif;'>Curso Completo de Python - Prof. Me. Marcos Roberto de Moraes (Professor Maromo)</div>"
     $FooterHtml = "<div style='font-size:9pt;color:#64748B;width:100%;text-align:center;font-family:Segoe UI,Arial,sans-serif;'>Página _PAGENUM_</div>"
     & ebook-convert $EpubOut $PdfOut `
         --pdf-page-margin-top=54 `
