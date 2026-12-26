@@ -64,16 +64,24 @@ if ($HasCalibre) {
     & ebook-convert $EpubOut $MobiOut
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+    $PdfRaw = Join-Path $DistDir "curso-python-raw.pdf"
     $PdfOut = Join-Path $DistDir "curso-python.pdf"
-    Write-Host "Convertendo para PDF com cabecalho, rodape e numeracao em $PdfOut..."
-    $HeaderHtml = "<div style='font-size:9pt;color:#64748B;width:100%;text-align:center;font-family:Segoe UI,Arial,sans-serif;'>Curso Completo de Python - Prof. Me. Marcos Roberto de Moraes (Professor Maromo)</div>"
-    $FooterHtml = "<div style='font-size:9pt;color:#64748B;width:100%;text-align:center;font-family:Segoe UI,Arial,sans-serif;'>Página _PAGENUM_</div>"
-    & ebook-convert $EpubOut $PdfOut `
+    $MergeScript = Join-Path $RootDir "merge_pdf_cover_ficha.py"
+    $FichaPdf = Join-Path $RootDir "assets\ficha-430784.pdf"
+
+    Write-Host "Convertendo para PDF em $PdfOut..."
+    & ebook-convert $EpubOut $PdfRaw `
         --pdf-page-margin-top=54 `
-        --pdf-page-margin-bottom=54 `
-        "--pdf-header-template=$HeaderHtml" `
-        "--pdf-footer-template=$FooterHtml"
+        --pdf-page-margin-bottom=54
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    if ((Test-Path $FichaPdf) -and (Test-Path $MergeScript)) {
+        Write-Host "Inserindo ficha catalografica e numeracao a partir da pagina 3..."
+        & python $MergeScript
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    } else {
+        Move-Item -Path $PdfRaw -Destination $PdfOut -Force
+    }
 
     Write-Host "Todos os formatos gerados com sucesso em $DistDir!"
 }
