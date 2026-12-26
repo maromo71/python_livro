@@ -19,7 +19,12 @@ if (-not (Test-Path $DistDir)) {
     New-Item -ItemType Directory -Path $DistDir | Out-Null
 }
 
-$Chapters = Get-ChildItem -Path $RootDir -Filter "cap*.md" | Sort-Object Name | ForEach-Object { $_.FullName }
+$Chapters = @()
+$FichaMd = Join-Path $RootDir "ficha-catalografica.md"
+if (Test-Path $FichaMd) {
+    $Chapters += $FichaMd
+}
+$Chapters += Get-ChildItem -Path $RootDir -Filter "cap*.md" | Sort-Object Name | ForEach-Object { $_.FullName }
 $Apendice = Join-Path $RootDir "apendice.md"
 if (Test-Path $Apendice) {
     $Chapters += $Apendice

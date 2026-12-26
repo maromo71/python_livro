@@ -144,3 +144,29 @@ img {
   max-width: 100%;
   height: auto;
 }
+
+/* Ficha Catalografica (CIP) */
+.ficha-cip {
+  background-color: #F8FAFC;
+  border: 1px solid #1E3A5F;
+  border-top: 4px solid #1E3A5F;
+  border-radius: 4px;
+  padding: 1.2em 1.4em;
+  margin: 1.5em auto;
+  max-width: 34em;
+  font-size: 0.9em;
+  line-height: 1.5;
+  color: #1F2937;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.ficha-cip hr {
+  border: none;
+  border-top: 1px solid #CBD5E1;
+  margin: 0.8em 0;
+}
+
+.ficha-cip p {
+  margin-bottom: 0.55em;
+}

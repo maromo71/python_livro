@@ -175,9 +175,10 @@ def main():
     ficha_reader = criar_pagina_ficha_catalografica(ref_w, ref_h)
     writer.add_page(ficha_reader.pages[0])
 
-    # Paginas 3+: Conteudo do livro com cabecalho e rodape numerado
+    # Paginas 3+: Conteudo do livro (pulando capa [0] e ficha HTML bruta [1]) com cabecalho e rodape numerado
+    start_idx = 2 if len(reader_raw.pages) > 2 else 1
     page_num = len(writer.pages) + 1
-    for page in reader_raw.pages[1:]:
+    for page in reader_raw.pages[start_idx:]:
         w = float(page.mediabox.width)
         h = float(page.mediabox.height)
         overlay = criar_overlay_cabecalho_rodape(w, h, page_num)
